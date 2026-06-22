@@ -1,6 +1,8 @@
 import { defineComponent, h } from "vue";
 
-import { useEditor } from "./use-editor";
+import { useEditorWithReady } from "./use-editor";
+
+import type { EditorProps } from "./types";
 
 export const Editor = defineComponent({
   name: "NexusEditor",
@@ -8,11 +10,23 @@ export const Editor = defineComponent({
     initialValue: {
       type: String,
       required: false
+    },
+    class: {
+      type: String,
+      required: false
+    },
+    style: {
+      type: [String, Object],
+      required: false
+    },
+    onReady: {
+      type: Function,
+      required: false
     }
   },
-  setup(props) {
-    const { containerRef } = useEditor(props);
+  setup(props: EditorProps) {
+    const { containerRef } = useEditorWithReady(props);
 
-    return () => h("div", { ref: containerRef });
+    return () => h("div", { ref: containerRef, class: props.class, style: props.style });
   }
 });

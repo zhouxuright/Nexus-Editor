@@ -1,7 +1,8 @@
 import { createEditor } from "@floatboat/nexus-core";
 import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
-import type { UseEditorConfig, UseEditorResult } from "./types";
+import type { EditorProps, UseEditorConfig, UseEditorResult } from "./types";
+import type { Ref } from "vue";
 
 export function useEditor(config: UseEditorConfig): UseEditorResult {
   const containerRef = ref<HTMLDivElement | null>(null);
@@ -27,4 +28,30 @@ export function useEditor(config: UseEditorConfig): UseEditorResult {
     containerRef,
     editor
   };
+}
+
+export function useEditorWithReady(props: EditorProps): {
+  containerRef: Ref<HTMLDivElement | null>;
+} {
+  const containerRef = ref<HTMLDivElement | null>(null);
+  const { onReady, ...editorConfig } = props;
+
+  onMounted(() => {
+    if (!containerRef.value) {
+      return;
+    }
+
+    const instance = createEditor({
+      container: containerRef.value,
+      ...editorConfig
+    });
+
+    onReady?.(instance);
+
+    onBeforeUnmount(() => {
+      instance.destroy();
+    });
+  });
+
+  return { containerRef };
 }
