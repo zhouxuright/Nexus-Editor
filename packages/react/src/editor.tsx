@@ -1,9 +1,10 @@
-import { useEditor } from "./use-editor";
+import { useEditorWithReady } from "./use-editor";
 
-import type { UseEditorConfig } from "./types";
+import type { EditorProps } from "./types";
 
-export function Editor(props: UseEditorConfig) {
-  const { containerRef } = useEditor(props);
+export function Editor(props: EditorProps) {
+  const { className, style, ...editorConfig } = props;
+  const { containerRef } = useEditorWithReady(editorConfig as EditorProps);
 
-  return <div ref={containerRef} />;
+  return <div ref={containerRef} className={className} style={style} />;
 }
